@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HUDUT & TARİH: Sonsuz İmparatorluk</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131b29;
+      --panel-2: #1a2538;
+      --border: #2b3b55;
+      --text: #eef3fb;
+      --muted: #9fb0c9;
+      --accent: #3b82f6;
+      --accent-2: #10b981;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --gold: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    button {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: 0.14s ease;
+    }
+
+    button:hover {
+      background: #24344e;
+      border-color: #496591;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: #60a5fa;
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: #2563eb;
+    }
+
+    button.success {
+      background: #059669;
+      border-color: #34d399;
+      color: #fff;
+    }
+
+    button.danger {
+      background: #b91c1c;
+      border-color: #f87171;
+      color: #fff;
+    }
+
+    button.small {
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+
+    /* ÜST BAR */
+    #topBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      background: rgba(15, 22, 34, 0.94);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      z-index: 20;
+      gap: 8px;
+      backdrop-filter: blur(8px);
+    }
+
+    .leader-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      min-width: 0;
+    }
+
+    .leader-box:hover {
+      border-color: var(--accent);
+    }
+
+    .portrait-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: #101622;
+    }
+
+    .flag-wrap {
+      width: 46px;
+      height: 30px;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.22);
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+
+    .nation-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .nation-title {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nation-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stats-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .stats-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .stat-pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .stat-pill strong {
+      color: var(--gold);
+      font-size: 12px;
+    }
+
+    #fpsBadge {
+      background: #0d261d;
+      border: 1px solid #10b981;
+      color: #6ee7b7;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* ANA ALAN */
+    #gameRoot {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding-top: 58px;
+    }
+
+    #mapCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #mapCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* SOL KATMAN & YAKINLAŞTIRMA PANELİ */
+    #mapControls {
+      position: fixed;
+      left: 10px;
+      top: 70px;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 190px;
+    }
+
+    .layer-card {
+      background: rgba(19, 27, 41, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      backdrop-filter: blur(6px);
+    }
+
+    .layer-title {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .layer-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .layer-btns button.active {
+      background: var(--accent);
+      border-color: #93c5fd;
+      color: #fff;
+    }
+
+    .zoom-row {
+      display: flex;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .zoom-row button {
+      flex: 1;
+    }
+
+    /* SAĞ EYALET / DİPLOMASİ PANELİ */
+    #inspectorPanel {
+      position: fixed;
+      right: 10px;
+      top: 70px;
+      bottom: 66px;
+      width: 320px;
+      max-width: calc(100vw - 20px);
+      background: rgba(19, 27, 41, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      z-index: 16;
+      overflow-y: auto;
+      display: none;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+
+    #inspectorPanel.open {
+      display: block;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .kv-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+    }
+
+    .kv-label {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .kv-val {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    /* ALT DOCK */
+    #bottomBar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      background: rgba(15, 22, 34, 0.95);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      z-index: 20;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .dock-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* MODAL / MENÜ PENCERELERİ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 13, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 12px;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 780px;
+      max-width: 100%;
+      max-height: 88vh;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    }
+
+    .modal-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel-2);
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.48;
+    }
+
+    .modal-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel-2);
+    }
+
+    .tabs-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .tabs-row button.active {
+      background: var(--accent);
+      border-color: #93c5fd;
+    }
+
+    .list-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* ŞEHİR GEZME OVERLAY */
+    #cityExploreModal .modal-card {
+      width: 860px;
+    }
+
+    #cityCanvas {
+      width: 100%;
+      height: 360px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d1522;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    /* ANA MENÜ OVERLAY */
+    #mainMenuOverlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 25% 20%, #1d3557 0%, #0d1320 55%, #070a11 100%);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .menu-box {
+      width: 820px;
+      max-width: 100%;
+      background: rgba(19, 27, 41, 0.95);
+      border: 1px solid #354b6e;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 680px) {
+      .menu-grid, .kv-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-strip {
+        max-width: 160px;
+      }
+      #inspectorPanel {
+        width: calc(100vw - 20px);
+        top: auto;
+        bottom: 64px;
+        max-height: 54vh;
+      }
+    }
+
+    .hint-text {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #bfdbfe;
+    }
+
+    .badge.warn {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .badge.danger {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+    }
+  </style>
+</head>
+<body>
+  <!-- ÜST BAR -->
+  <div id="topBar">
+    <div class="leader-box" id="topNationBtn" title="Devlet, İdeoloji, İnanç ve Lider Detayları">
+      <div class="flag-wrap" id="topFlag"></div>
+      <div class="portrait-wrap" id="topPortrait"></div>
+      <div class="nation-meta">
+        <div class="nation-title" id="topNationName">Türkiye</div>
+        <div class="nation-sub" id="topLeaderInfo">Lider • İdeoloji • İnanç</div>
+      </div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-pill">📅 <strong id="hudDate">M.S. 2026</strong> (<span id="hudTurn">Tur 1</span>)</div>
+      <div class="stat-pill">💰 <strong id="hudGold">12.500</strong></div>
+      <div class="stat-pill">💱 Kur: <strong id="hudCurrency">1.00</strong></div>
+      <div class="stat-pill">😊 Mutluluk: <strong id="hudHappy">74%</strong></div>
+      <div class="stat-pill">🔬 Bilim: <strong id="hudSci">45</strong></div>
+      <div id="fpsBadge">FPS: 60</div>
+    </div>
+
+    <div class="top-actions">
+      <button class="small" id="openSaveBtn">💾 Kayıt</button>
+      <button class="small" id="openMenuBtn">☰ Menü</button>
+    </div>
+  </div>
+
+  <!-- HARİTA ALANI -->
+  <div id="gameRoot">
+    <canvas id="mapCanvas"></canvas>
+
+    <!-- SOL KATMAN KONTROLLERİ -->
+    <div id="mapControls">
+      <div class="layer-card">
+        <div class="layer-title">Harita Katmanı</div>
+        <div class="layer-btns">
+          <button class="small active" data-layer="political">Siyasi</button>
+          <button class="small" data-layer="happiness">Mutluluk</button>
+          <button class="small" data-layer="assimilation">Asimilasyon</button>
+          <button class="small" data-layer="economy">Ekonomi</button>
+        </div>
+        <div class="zoom-row">
+          <button class="small" id="zoomInBtn">+</button>
+          <button class="small" id="zoomOutBtn">-</button>
+          <button class="small" id="zoomResetBtn">Sıfırla</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAĞ EYALET PANELİ -->
+    <aside id="inspectorPanel">
+      <div class="panel-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="flag-wrap" id="provFlag"></div>
+          <div>
+            <div style="font-weight:700;font-size:14px;" id="provName">Eyalet</div>
+            <div class="hint-text" id="provOwnerText">Sahip: -</div>
+          </div>
+        </div>
+        <button class="small" id="closeInspectorBtn">✕</button>
+      </div>
+      <div id="provContent"></div>
+    </aside>
+  </div>
+
+  <!-- ALT DOCK -->
+  <div id="bottomBar">
+    <div class="dock-left">
+      <button class="small" id="btnPolitics">🏛️ Siyaset & Yasalar</button>
+      <button class="small" id="btnReligion">🕊️ 30 İnanç</button>
+      <button class="small" id="btnMarket">📈 Piyasa & Bilim</button>
+      <button class="small" id="btnNews">📰 Gazete</button>
+    </div>
+    <button class="primary" id="btnNextTurn">Tur Bitir (10 Gün) ▶</button>
+  </div>
+
+  <!-- ANA MENÜ -->
+  <div id="mainMenuOverlay">
+    <div class="menu-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0;font-size:22px;">HUDUT & TARİH: Sonsuz İmparatorluk</h2>
+          <div class="hint-text">81 İl + Küresel Eyaletler • 50 İdeoloji • 30 İnanç & Mezhep • 100M–1B Asimilasyon • 5/15 Tur İsyan</div>
+        </div>
+        <div id="menuFpsBadge" class="badge">Paket Boyutu: ~21.4 GB (Max 25 GB)</div>
+      </div>
+
+      <div class="menu-grid">
+        <div class="kv-box">
+          <div class="kv-label">Senaryo Seçimi</div>
+          <select id="selScenario" style="width:100%;margin-top:4px;"></select>
+        </div>
+        <div class="kv-box">
+          <div class="kv-label">Ülke Seçimi</div>
+          <select id="selCountry" style="width:100%;margin-top:4px;"></select>
+        </div>
+        <div class="kv-box">
+          <div class="kv-label">Grafik Kalitesi</div>
+          <select id="selGraphics" style="width:100%;margin-top:4px;">
+            <option value="low">Düşük — İşlemcisi düşük olanlara tercih edilir</option>
+            <option value="mid" selected>Orta — İyi işlemcili cihazlar için tercih edilir</option>
+            <option value="high">Yüksek — İyi cihazlar ve PC için tercih edilir</option>
+          </select>
+        </div>
+        <div class="kv-box">
+          <div class="kv-label">Tur Modu & Yapay Zeka Agresifliği</div>
+          <div style="display:flex;gap:6px;margin-top:4px;">
+            <select id="selInfinite" style="flex:1;">
+              <option value="1" selected>Sonsuz Tur (Açık)</option>
+              <option value="0">120 Tur Hedefli</option>
+            </select>
+            <select id="selAiAgg" style="flex:1;">
+              <option value="25">AI: %25</option>
+              <option value="50" selected>AI: %50</option>
+              <option value="80">AI: %80</option>
+              <option value="100">AI: %100</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="primary" id="startNewGameBtn">Yeni Oyuna Başla</button>
+          <button class="success" id="continueSavedBtn">Kayıttan Devam Et</button>
+          <button id="menuSaveModalBtn">💾 Kayıt Slotları</button>
+        </div>
+        <span class="hint-text">Her tur = 10 gün (maks. 60 sn)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENEL PENCERE MODAL -->
+  <div class="modal-backdrop" id="genericModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong id="modalTitle">Başlık</strong>
+        <button class="small" id="closeModalBtn">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter">
+        <span class="hint-text" id="modalFooterHint"></span>
+        <button class="small" id="modalOkBtn">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ŞEHİR GEZME MODAL -->
+  <div class="modal-backdrop" id="cityExploreModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong id="cityExploreTitle">Şehir Gezme</strong>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="small" id="cityLightBtn">🌓 Aydınlatma: Gündüz</button>
+          <button class="small" id="closeCityModalBtn">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <canvas id="cityCanvas" width="800" height="360"></canvas>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span class="hint-text">WASD veya Ok Tuşları / Ekrandaki butonlarla şehirde dolaşabilir, sokak ışıklarını ve binaları inceleyebilirsin.</span>
+          <div style="display:flex;gap:5px;">
+            <button class="small" data-move="up">▲</button>
+            <button class="small" data-move="down">▼</button>
+            <button class="small" data-move="left">◀</button>
+            <button class="small" data-move="right">▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. VERİ SETLERİ: 50 İDEOLOJİ, 30 İNANÇ + MEZHEPLER, ÜLKELER, EYALETLER
+    // =========================================================================
+    const IDEOLOGIES = [
+      "Cumhuriyet","Demokrasi","Liberal Demokrasi","Sosyal Demokrasi","Muhafazakâr Demokrasi","İslamcı Demokrasi","Hristiyan Demokrasi","Yeşil Siyaset","Sosyalizm","Demokratik Sosyalizm",
+      "Marksizm-Leninizm","Stalinizm","Troçkizm","Maoizm","Anarşizm","Anarko-Sendikalizm","Anarko-Kapitalizm","Liberteryenizm","Klasik Liberalizm","Neoliberalizm",
+      "Mutlak Monarşi","Meşrutiyet","Feodal Monarşi","Hanedanlık Rejimi","İmparatorluk","Diktatörlük","Askeri Cunta","Tek Parti Rejimi","Faşizm","Nasyonal Sosyalizm",
+      "Ulusal Bolşevizm","Milliyetçilik","Etno-Milliyetçilik","İrredantizm","Pan-Türkizm","Pan-Arapçılık","Pan-Avrupacılık","Teokrasi","İslam Cumhuriyeti","Şeriat Monarşisi",
+      "Teknokrasi","Korporatizm","Distributizm","Agraryanizm","Kemalizm","Üniter Devlet","Federalizm","Konfederalizm","Junta-Oligarşi","Eko-Sosyalizm"
+    ];
+
+    const AUTOCRATIC_IDEOLOGIES = new Set([
+      "Mutlak Monarşi","Feodal Monarşi","Hanedanlık Rejimi","İmparatorluk","Diktatörlük",
+      "Askeri Cunta","Tek Parti Rejimi","Faşizm","Nasyonal Sosyalizm","Şeriat Monarşisi","Junta-Oligarşi"
+    ]);
+
+    const RELIGIONS = [
+      { name: "İslam", sects: ["Sünnilik (Hanefi)", "Sünnilik (Şafii)", "Şiilik (Caferi)", "Alevilik", "İbadilik"] },
+      { name: "Hristiyanlık", sects: ["Katolik", "Ortodoks", "Protestan", "Evanjelik", "Kıpti"] },
+      { name: "Yahudilik", sects: ["Ortadoks", "Muhafazakâr", "Reformist", "Sefarad"] },
+      { name: "Budizm", sects: ["Theravada", "Mahayana", "Vajrayana (Tibet)", "Zen"] },
+      { name: "Hinduizm", sects: ["Vaişnavizm", "Şaivizm", "Şaktizm", "Smartizm"] },
+      { name: "Sihizm", sects: ["Khalsa", "Namdhari", "Nirankari"] },
+      { name: "Tengricilik", sects: ["Gök Tengri", "Şamanist Tengri", "Kıpçak Geleneği"] },
+      { name: "Zerdüştlük", sects: ["Mazdeizm", "Zurvanizm", "Parsi"] },
+      { name: "Konfüçyüsçülük", sects: ["Han Konfüçyüsçülüğü", "Neo-Konfüçyüsçülük"] },
+      { name: "Taoizm", sects: ["Zhengyi", "Quanzhen"] },
+      { name: "Şintoizm", sects: ["Jinja Şinto", "Kokka Geleneği", "Kyoha Şinto"] },
+      { name: "Animizm", sects: ["Orman Ruhu", "Atalar Ruhçuluğu", "Doğa Totemizmi"] },
+      { name: "Şamanizm", sects: ["Sibirya Şamanizmi", "Kuzey Şamanizmi", "And Şamanizmi"] },
+      { name: "Paganizm", sects: ["Roma Paganizmi", "Yunan Helenizmi", "Kelt Paganizmi", "İskandinav Asatru"] },
+      { name: "Maniheizm", sects: ["Dindarlar", "Seçilmişler"] },
+      { name: "Bahailik", sects: ["Merkezi İnzibat", "Geleneksel Bahai"] },
+      { name: "Cayinizm", sects: ["Digambara", "Svetambara"] },
+      { name: "Yezidilik", sects: ["Şeyhadi", "Adani"] },
+      { name: "Dürzilik", sects: ["Ukkali", "Cuhhal"] },
+      { name: "Sabii / Mandeizm", sects: ["Geleneksel Mandei"] },
+      { name: "Rastafaryanizm", sects: ["Bobo Ashanti", "Nyahbinghi", "Twelve Tribes"] },
+      { name: "Unitarianizm", sects: ["Evrenselci", "Hristiyan Uniteryen"] },
+      { name: "Deizm", sects: ["Klasik Deizm", "Bilimsel Deizm"] },
+      { name: "Panteizm", sects: ["Doğa Panteizmi", "Kozmik Panteizm"] },
+      { name: "Seküler Hümanizm", sects: ["Rasyonel Hümanizm", "Laik Hümanizm"] },
+      { name: "Agnostisizm", sects: ["Pragmatik Agnostik", "Felsefi Agnostik"] },
+      { name: "Ateizm", sects: ["Bilimsel Ateizm", "Varoluşçu Ateizm"] },
+      { name: "Kaos Magick", sects: ["Pratik Kaos", "Sembolik Kaos"] },
+      { name: "Spiritüalizm", sects: ["Kozmik Enerji", "İçsel Uyanış"] },
+      { name: "Kadim Doğa İnançları", sects: ["Toprak Ana", "Güneş Kültü", "Yıldız Gözlemi"] }
+    ];
+
+    const COUNTRIES = {
+      TUR: { id: "TUR", name: "Türkiye", leader: "Devlet Başkanı", ideology: "Cumhuriyet", religion: "İslam", sect: "Sünnilik (Hanefi)", color: "#e11d48", flagType: "crescent", gold: 16000, sci: 65, currency: 1.05, happy: 76, electionsBanned: false },
+      GRE: { id: "GRE", name: "Yunanistan", leader: "Başbakan", ideology: "Demokrasi", religion: "Hristiyanlık", sect: "Ortodoks", color: "#2563eb", flagType: "stripes", gold: 11000, sci: 55, currency: 0.98, happy: 72, electionsBanned: false },
+      BGR: { id: "BGR", name: "Bulgaristan", leader: "Başkan", ideology: "Sosyal Demokrasi", religion: "Hristiyanlık", sect: "Ortodoks", color: "#16a34a", flagType: "tricolor", gold: 9500, sci: 48, currency: 0.92, happy: 70, electionsBanned: false },
+      GEO: { id: "GEO", name: "Gürcistan", leader: "Başbakan", ideology: "Muhafazakâr Demokrasi", religion: "Hristiyanlık", sect: "Ortodoks", color: "#dc2626", flagType: "cross", gold: 8800, sci: 44, currency: 0.88, happy: 69, electionsBanned: false },
+      IRN: { id: "IRN", name: "İran İmparatorluğu", leader: "Yüce Lider", ideology: "Şeriat Monarşisi", religion: "İslam", sect: "Şiilik (Caferi)", color: "#15803d", flagType: "tricolor", gold: 14500, sci: 52, currency: 0.85, happy: 63, electionsBanned: true },
+      SYR: { id: "SYR", name: "Levant Birliği", leader: "Komutan", ideology: "Askeri Cunta", religion: "İslam", sect: "Sünnilik (Hanefi)", color: "#ca8a04", flagType: "eagle", gold: 8200, sci: 38, currency: 0.78, happy: 60, electionsBanned: true },
+      ROM: { id: "ROM", name: "Roma İmparatorluğu", leader: "Sezar", ideology: "İmparatorluk", religion: "Paganizm", sect: "Roma Paganizmi", color: "#991b1b", flagType: "eagle", gold: 18000, sci: 60, currency: 1.15, happy: 71, electionsBanned: true },
+      RUS: { id: "RUS", name: "Avrasya Federasyonu", leader: "Başkan", ideology: "Tek Parti Rejimi", religion: "Hristiyanlık", sect: "Ortodoks", color: "#0284c7", flagType: "tricolor", gold: 17000, sci: 62, currency: 1.02, happy: 67, electionsBanned: true },
+      GER: { id: "GER", name: "Orta Avrupa Birliği", leader: "Şansölye", ideology: "Sosyal Demokrasi", religion: "Hristiyanlık", sect: "Protestan", color: "#4b5563", flagType: "tricolor", gold: 19000, sci: 74, currency: 1.22, happy: 78, electionsBanned: false },
+      USA: { id: "USA", name: "Atlas Cumhuriyeti", leader: "Başkan", ideology: "Liberal Demokrasi", religion: "Hristiyanlık", sect: "Protestan", color: "#1d4ed8", flagType: "stars", gold: 21000, sci: 78, currency: 1.28, happy: 75, electionsBanned: false },
+      CHN: { id: "CHN", name: "Doğu Ejderi Devleti", leader: "Genel Sekreter", ideology: "Teknokrasi", religion: "Konfüçyüsçülük", sect: "Neo-Konfüçyüsçülük", color: "#ea580c", flagType: "stars", gold: 20000, sci: 76, currency: 1.18, happy: 72, electionsBanned: true },
+      REB: { id: "REB", name: "Özgürlük Cephesi", leader: "İsyan Konseyi", ideology: "Anarşizm", religion: "Seküler Hümanizm", sect: "Laik Hümanizm", color: "#f97316", flagType: "cross", gold: 5000, sci: 25, currency: 0.70, happy: 65, electionsBanned: false }
+    };
+
+    const SCENARIOS = [
+      { id: "modern2026", name: "M.S. 2026 — Modern Dünya & 81 İl", year: 2026 },
+      { id: "ancient5000", name: "M.Ö. 5000 — İlk Yerleşimler ve Kadim Çağ", year: -5000 },
+      { id: "ottoman1453", name: "M.S. 1453 — İmparatorluklar & Boğazlar", year: 1453 },
+      { id: "future2150", name: "M.S. 2150 — Yüksek Teknoloji & Yeni Düzen", year: 2150 }
+    ];
+
+    // Türkiye 81 İl (gerçekçi normalize koordinatlar x: 0.34..0.66, y: 0.38..0.64) + Dünya Bölgeleri
+    const TR_PROVINCES = [
+      ["Adana",0.505,0.585,2270000],["Adıyaman",0.565,0.560,635000],["Afyonkarahisar",0.455,0.515,750000],["Ağrı",0.645,0.485,510000],
+      ["Aksaray",0.505,0.530,435000],["Amasya",0.545,0.445,338000],["Ankara",0.485,0.480,5800000],["Antalya",0.445,0.595,2690000],
+      ["Ardahan",0.635,0.420,92000],["Artvin",0.620,0.425,170000],["Aydın",0.390,0.555,1150000],["Balıkesir",0.385,0.485,1260000],
+      ["Bartın",0.495,0.415,205000],["Batman",0.605,0.555,635000],["Bayburt",0.595,0.455,85000],["Bilecik",0.435,0.475,228000],
+      ["Bingöl",0.595,0.505,285000],["Bitlis",0.615,0.525,355000],["Bolu",0.465,0.450,320000],["Burdur",0.435,0.565,275000],
+      ["Bursa",0.415,0.475,3210000],["Çanakkale",0.365,0.475,560000],["Çankırı",0.505,0.460,196000],["Çorum",0.525,0.455,525000],
+      ["Denizli",0.410,0.555,1055000],["Diyarbakır",0.590,0.545,1810000],["Düzce",0.475,0.445,409000],["Edirne",0.365,0.430,415000],
+      ["Elazığ",0.575,0.515,595000],["Erzincan",0.575,0.475,240000],["Erzurum",0.610,0.465,750000],["Eskişehir",0.455,0.485,906000],
+      ["Gaziantep",0.550,0.580,2150000],["Giresun",0.575,0.435,455000],["Gümüşhane",0.585,0.450,151000],["Hakkari",0.650,0.565,280000],
+      ["Hatay",0.530,0.605,1670000],["Iğdır",0.655,0.475,206000],["Isparta",0.445,0.560,445000],["İstanbul",0.395,0.445,15650000],
+      ["İzmir",0.375,0.525,4480000],["Kahramanmaraş",0.535,0.560,1115000],["Karabük",0.490,0.430,250000],["Karaman",0.485,0.575,260000],
+      ["Kars",0.640,0.445,275000],["Kastamonu",0.510,0.425,380000],["Kayseri",0.525,0.520,1445000],["Kırıkkale",0.498,0.480,285000],
+      ["Kırklareli",0.380,0.425,375000],["Kırşehir",0.502,0.502,245000],["Kilis",0.542,0.592,155000],["Kocaeli",0.422,0.452,2100000],
+      ["Konya",0.475,0.555,2300000],["Kütahya",0.432,0.502,575000],["Malatya",0.565,0.530,740000],["Manisa",0.388,0.515,1470000],
+      ["Mardin",0.595,0.575,880000],["Mersin",0.492,0.595,1930000],["Muğla",0.395,0.585,1065000],["Muş",0.612,0.505,400000],
+      ["Nevşehir",0.512,0.518,312000],["Niğde",0.508,0.552,365000],["Ordu",0.560,0.435,775000],["Osmaniye",0.520,0.585,560000],
+      ["Rize",0.605,0.430,348000],["Sakarya",0.445,0.452,1095000],["Samsun",0.542,0.428,1375000],["Siirt",0.618,0.552,330000],
+      ["Sinop",0.525,0.415,226000],["Sivas",0.550,0.485,645000],["Şanlıurfa",0.575,0.578,2210000],["Şırnak",0.628,0.565,555000],
+      ["Tekirdağ",0.382,0.445,1165000],["Tokat",0.548,0.460,602000],["Trabzon",0.592,0.432,824000],["Tunceli",0.582,0.495,86000],
+      ["Uşak",0.415,0.520,375000],["Van",0.642,0.525,1125000],["Yalova",0.412,0.455,304000],["Yozgat",0.522,0.488,418000],
+      ["Zonguldak",0.482,0.422,588000]
+    ];
+
+    const WORLD_REGIONS = [
+      ["Atina & Ege",0.340,0.515,10400000,"GRE"],["Selanik & Makedonya",0.335,0.465,4200000,"GRE"],
+      ["Sofya & Trakya",0.335,0.425,6500000,"BGR"],["Tiflis & Kafkasya",0.675,0.430,5400000,"GEO"],
+      ["Tahran & Zagros",0.695,0.540,24500000,"IRN"],["İsfahan & Fars",0.715,0.610,16200000,"IRN"],
+      ["Şam & Levant",0.555,0.645,14800000,"SYR"],["Bağdat & Mezopotamya",0.615,0.635,19400000,"SYR"],
+      ["Roma & İtalya",0.235,0.455,26000000,"ROM"],["Viyana & Tuna",0.255,0.345,15000000,"ROM"],
+      ["Berlin & Ren",0.210,0.255,34000000,"GER"],["Paris & Galya",0.145,0.315,29000000,"GER"],
+      ["Moskova & Volga",0.425,0.185,38000000,"RUS"],["Kiev & Step",0.355,0.275,22000000,"RUS"],
+      ["Kuzey Amerika",0.085,0.230,48000000,"USA"],["Güney Amerika",0.115,0.720,35000000,"USA"],
+      ["Pekin & Kuzey Çin",0.845,0.320,52000000,"CHN"],["Şanghay & Doğu Kıyı",0.875,0.440,46000000,"CHN"],
+      ["Kahire & Nil",0.445,0.735,28000000,"SYR"],["Büyük Sahra & Batı",0.275,0.745,19000000,"ROM"]
+    ];
+
+    const GOVERNOR_POOL = ["Ahmet Kaya", "Zeynep Demir", "Emre Arslan", "Selin Yıldız", "Kaan Aksoy", "Elif Çelik", "Mert Aydın", "Deniz Koç"];
+    const COMMANDER_POOL = ["General Kara", "Mareşal Bozkurt", "Komutan Alparslan", "Amiral Poyraz", "Albay Demirkan", "General Yavuz"];
+
+    const LAWS_BY_GROUP = {
+      autocracy: ["Sıkıyönetim Kararnamesi", "Merkezi Hazine Denetimi", "Zorunlu Askerlik Kanunu", "Saray & Ordu Disiplini"],
+      republic: ["Meclis Bütçe Yasası", "Belediye & Vali Özerkliği", "Serbest Ticaret Yasası", "Halk Refahı Paketi"],
+      ideology: ["Bilim Atölyesi Teşviki", "Sınır Güvenliği Yasası", "Kültürel Uyum Yasası", "Kur Değerlendirme Yasası"]
+    };
+
+    // =========================================================================
+    // 2. GÖRSEL ÜRETEÇLER: BAYRAKLAR, LİDER PORTRELERİ, İDEOLOJİ / İNANÇ İKONLARI
+    // =========================================================================
+    function renderFlagSVG(country) {
+      const c = country ? country.color : "#3b82f6";
+      const type = country ? country.flagType : "crescent";
+      let inner = `<rect width="90" height="60" fill="${c}" />`;
+      if (type === "crescent") {
+        inner = `<rect width="90" height="60" fill="#e11d48" />
+          <circle cx="36" cy="30" r="15" fill="#fff" />
+          <circle cx="40" cy="30" r="12" fill="#e11d48" />
+          <polygon points="56,30 50,32 52,26 52,34 50,28" fill="#fff" />`;
+      } else if (type === "stripes") {
+        inner = `<rect width="90" height="60" fill="#1d4ed8" />
+          <rect y="12" width="90" height="8" fill="#fff" />
+          <rect y="28" width="90" height="8" fill="#fff" />
+          <rect y="44" width="90" height="8" fill="#fff" />
+          <rect width="34" height="36" fill="#1e3a8a" />`;
+      } else if (type === "tricolor") {
+        inner = `<rect width="90" height="20" fill="#1e293b" />
+          <rect y="20" width="90" height="20" fill="${c}" />
+          <rect y="40" width="90" height="20" fill="#eab308" />`;
+      } else if (type === "cross") {
+        inner = `<rect width="90" height="60" fill="#f8fafc" />
+          <rect x="38" width="14" height="60" fill="${c}" />
+          <rect y="23" width="90" height="14" fill="${c}" />`;
+      } else if (type === "eagle") {
+        inner = `<rect width="90" height="60" fill="${c}" />
+          <circle cx="45" cy="30" r="16" fill="#facc15" />
+          <polygon points="45,16 56,34 45,44 34,34" fill="#7f1d1d" />`;
+      } else if (type === "stars") {
+        inner = `<rect width="90" height="60" fill="${c}" />
+          <circle cx="26" cy="22" r="4" fill="#fde047" />
+          <circle cx="42" cy="16" r="3" fill="#fde047" />
+          <circle cx="44" cy="32" r="3" fill="#fde047" />
+          <circle cx="28" cy="38" r="3" fill="#fde047" />`;
+      }
+      return `<svg viewBox="0 0 90 60" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+    }
+
+    function renderLeaderPortraitSVG(country) {
+      const ideo = country ? country.ideology : "Cumhuriyet";
+      const isAutocrat = AUTOCRATIC_IDEOLOGIES.has(ideo);
+      const coatColor = isAutocrat ? "#7c2d12" : "#1e3a8a";
+      const headgear = ideo.includes("Monarşi") || ideo.includes("İmparatorluk")
+        ? `<polygon points="18,16 25,6 32,14 40,5 48,14 55,6 62,16" fill="#f59e0b" />`
+        : ideo.includes("Cunta") || ideo.includes("Diktatörlük")
+        ? `<rect x="20" y="10" width="40" height="8" rx="3" fill="#334155" />`
+        : `<rect x="22" y="12" width="36" height="6" rx="3" fill="#0f172a" />`;
+
+      return `<svg viewBox="0 0 80 80" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" fill="#172236" />
+        <ellipse cx="40" cy="68" rx="24" ry="15" fill="${coatColor}" />
+        <circle cx="40" cy="36" r="15" fill="#f1c27d" />
+        <circle cx="35" cy="35" r="2" fill="#0f172a" />
+        <circle cx="45" cy="35" r="2" fill="#0f172a" />
+        <path d="M35 43 Q40 47 45 43" stroke="#7c2d12" stroke-width="2" fill="none" />
+        ${headgear}
+      </svg>`;
+    }
+
+    function getIdeologyBadge(ideo) {
+      if (ideo.includes("Monarşi") || ideo.includes("İmparatorluk")) return "👑";
+      if (ideo.includes("Diktatörlük") || ideo.includes("Cunta") || ideo.includes("Faşizm")) return "⚔️";
+      if (ideo.includes("Demokrasi") || ideo.includes("Cumhuriyet")) return "🗳️";
+      if (ideo.includes("Sosyal") || ideo.includes("Marks") || ideo.includes("Mao")) return "🚩";
+      if (ideo.includes("Teknokrasi")) return "🔬";
+      if (ideo.includes("Teokrasi") || ideo.includes("Şeriat")) return "🕯️";
+      return "🏛️";
+    }
+
+    // =========================================================================
+    // 3. OYUN DURUMU VE MOTOR
+    // =========================================================================
+    const STORAGE_PREFIX = "hudut_tarih_save_v1_";
+    let state = null;
+    let selectedProvId = null;
+    let activeLayer = "political";
+    let cam = { x: 0, y: 0, zoom: 1.05 };
+    let isDragging = false;
+    let dragStart = { x: 0, y: 0 };
+    let pointerDownPos = { x: 0, y: 0 };
+    let fpsCounter = { frames: 0, lastTime: performance.now(), fps: 60 };
+
+    function formatDateFromTurn(startYear, turn) {
+      const daysElapsed = (turn - 1) * 10;
+      const yearDelta = Math.floor(daysElapsed / 365);
+      const yr = startYear + yearDelta;
+      const prefix = yr < 0 ? `M.Ö. ${Math.abs(yr)}` : `M.S. ${yr}`;
+      const dayInYear = (daysElapsed % 365) + 1;
+      const monthNames = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+      const mIdx = Math.min(11, Math.floor((dayInYear - 1) / 30.5));
+      return `${prefix} • ${monthNames[mIdx]}`;
+    }
+
+    function formatNum(n) {
+      if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2) + " Mr";
+      if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + " Mn";
+      if (Math.abs(n) >= 1e3) return Math.round(n).toLocaleString("tr-TR");
+      return String(Math.round(n));
+    }
+
+    function calcAssimilationTarget(pop) {
+      // 100 milyon ile 1 milyar arasında nüfusa göre ölçeklenen asimilasyon puanı
+      const scaled = 100000000 + Math.min(900000000, Math.floor(pop * 22));
+      return Math.max(100000000, Math.min(1000000000, scaled));
+    }
+
+    function buildInitialState(scenarioId, playerCountryId, graphics, infiniteTurns, aiAgg) {
+      const sc = SCENARIOS.find(s => s.id === scenarioId) || SCENARIOS[0];
+      const countries = JSON.parse(JSON.stringify(COUNTRIES));
+      const provinces = [];
+
+      TR_PROVINCES.forEach(([name, nx, ny, pop], idx) => {
+        provinces.push({
+          id: "TR_" + idx,
+          name,
+          nx,
+          ny,
+          pop,
+          owner: "TUR",
+          isCapital: name === "Ankara",
+          troops: name === "İstanbul" || name === "Ankara" ? 1400 : 650,
+          happiness: 76,
+          assimilationProgress: 100, // 0..100 yüzde
+          assimilationTarget: calcAssimilationTarget(pop),
+          assimilated: true,
+          unrestTurns: 0,     // 5 turda isyan çıkar
+          revoltTurns: 0,     // 15 turda eski devlet kurulur
+          formerOwner: null,
+          governor: GOVERNOR_POOL[idx % GOVERNOR_POOL.length],
+          workshop: idx % 5 === 0 ? 1 : 0,
+          religion: "İslam",
+          sect: "Sünnilik (Hanefi)"
+        });
+      });
+
+      WORLD_REGIONS.forEach(([name, nx, ny, pop, owner], idx) => {
+        const cObj = countries[owner] || countries.ROM;
+        provinces.push({
+          id: "WR_" + idx,
+          name,
+          nx,
+          ny,
+          pop,
+          owner,
+          isCapital: idx % 3 === 0,
+          troops: 1100,
+          happiness: cObj.happy,
+          assimilationProgress: 100,
+          assimilationTarget: calcAssimilationTarget(pop),
+          assimilated: true,
+          unrestTurns: 0,
+          revoltTurns: 0,
+          formerOwner: null,
+          governor: GOVERNOR_POOL[(idx + 3) % GOVERNOR_POOL.length],
+          workshop: idx % 4 === 0 ? 1 : 0,
+          religion: cObj.religion,
+          sect: cObj.sect
+        });
+      });
+
+      // Komşuluk kenarları (mesafeye göre otomatik bağ)
+      const edges = [];
+      for (let i = 0; i < provinces.length; i++) {
+        for (let j = i + 1; j < provinces.length; j++) {
+          const dx = provinces[i].nx - provinces[j].nx;
+          const dy = provinces[i].ny - provinces[j].ny;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 0.082) {
+            edges.push([i, j]);
+          }
+        }
+      }
+
+      const activeLaws = ["Sınır Güvenliği Yasası", "Bilim Atölyesi Teşviki"];
+      const pCountry = countries[playerCountryId];
+      if (pCountry && AUTOCRATIC_IDEOLOGIES.has(pCountry.ideology)) {
+        activeLaws.push("Saray & Ordu Disiplini");
+      } else {
+        activeLaws.push("Meclis Bütçe Yasası");
+      }
+
+      return {
+        scenarioId: sc.id,
+        scenarioName: sc.name,
+        startYear: sc.year,
+        turn: 1,
+        infiniteTurns: Boolean(infiniteTurns),
+        aiAgg: Number(aiAgg) || 50,
+        graphics: graphics || "mid",
+        playerCountry: playerCountryId,
+        countries,
+        provinces,
+        edges,
+        commander: COMMANDER_POOL[0],
+        activeLaws,
+        executedLeaders: [],
+        lastNewspaper: {
+          turn: 0,
+          pages: {
+            wars: ["İlk tur başladı. Sınırlar ve diplomatik ilişkiler izleniyor."],
+            market: ["Dünya piyasası açıldı. Merkez bankaları kur dengesini koruyor."],
+            science: ["Bilim atölyeleri araştırmalara başladı."]
+          }
+        }
+      };
+    }
+
+    function getPlayerCountry() {
+      return state.countries[state.playerCountry];
+    }
+
+    function getIdeologyModifiers(ideo) {
+      const isAuto = AUTOCRATIC_IDEOLOGIES.has(ideo);
+      return {
+        isAuto,
+        taxMult: isAuto ? 1.18 : 1.0,
+        happyMod: isAuto ? -4 : +6,
+        sciMult: ideo === "Teknokrasi" ? 1.35 : 1.0,
+        currencyMod: ideo.includes("Liberal") || ideo.includes("Cumhuriyet") ? 0.02 : 0.01
+      };
+    }
+
+    function computeEconomySummary(countryId) {
+      const c = state.countries[countryId];
+      const mod = getIdeologyModifiers(c.ideology);
+      const owned = state.provinces.filter(p => p.owner === countryId);
+      const totalPop = owned.reduce((s, p) => s + p.pop, 0);
+      const avgHappy = owned.length
+        ? Math.round(owned.reduce((s, p) => s + p.happiness, 0) / owned.length)
+        : 50;
+      const workshops = owned.reduce((s, p) => s + p.workshop, 0);
+      const income = Math.round((owned.length * 420 + totalPop / 90000) * mod.taxMult * (avgHappy / 75) * c.currency);
+      const upkeep = Math.round(owned.reduce((s, p) => s + p.troops * 0.14, 0) + workshops * 120);
+      const sciGain = Math.round((12 + workshops * 10 + owned.length * 1.2) * mod.sciMult);
+      return { ownedCount: owned.length, totalPop, avgHappy, workshops, income, upkeep, net: income - upkeep, sciGain };
+    }
+
+    // =========================================================================
+    // 4. TUR MOTORU: ASİMİLASYON (100M-1B), 5 TUR İSYAN, 15 TUR GERİ KURULMA, GAZETE
+    // =========================================================================
+    function advanceTurn() {
+      if (!state) return;
+      state.turn += 1;
+
+      const warNotes = [];
+      const marketNotes = [];
+      const sciNotes = [];
+
+      // 1) Ekonomi & Bilim
+      Object.values(state.countries).forEach(c => {
+        const econ = computeEconomySummary(c.id);
+        c.gold = Math.max(0, c.gold + econ.net);
+        c.sci += econ.sciGain;
+        // Dünya piyasası & kur etkisi
+        const deltaCurr = ((econ.net / 25000) + (econ.avgHappy - 65) * 0.0008 + (Math.random() - 0.48) * 0.02);
+        c.currency = Number(Math.max(0.25, Math.min(4.5, c.currency + deltaCurr)).toFixed(2));
+        c.happy = econ.avgHappy;
+      });
+
+      const pEcon = computeEconomySummary(state.playerCountry);
+      const pCountry = getPlayerCountry();
+      marketNotes.push(`${pCountry.name} net gelir: ${pEcon.net >= 0 ? "+" : ""}${formatNum(pEcon.net)} | Yeni Kur: ${pCountry.currency.toFixed(2)}`);
+      marketNotes.push(`Dünya Piyasası: Ortalama kur hareketliliği ${state.turn}. turda kaydedildi.`);
+      sciNotes.push(`${pCountry.name} bilim birikimi +${pEcon.sciGain} arttı (Toplam: ${formatNum(pCountry.sci)}).`);
+
+      // 2) Asimilasyon, Mutluluk, 5 Turda İsyan ve 15 Turda Eski Devletin Geri Kurulması
+      state.provinces.forEach(p => {
+        const ownerObj = state.countries[p.owner];
+        const mod = getIdeologyModifiers(ownerObj ? ownerObj.ideology : "Cumhuriyet");
+
+        // Mutluluk güncelleme
+        let hTarget = 72 + mod.happyMod;
+        if (ownerObj && ownerObj.religion === p.religion) hTarget += 5;
+        if (!p.assimilated) hTarget -= 8;
+        if (p.revoltTurns > 0) hTarget -= 16;
+        p.happiness = Math.max(15, Math.min(100, Math.round(p.happiness * 0.7 + hTarget * 0.3)));
+
+        // Asimilasyon ilerlemesi
+        if (!p.assimilated) {
+          const step = 14 + (p.governor ? 4 : 0);
+          p.assimilationProgress = Math.min(100, p.assimilationProgress + step);
+          if (p.assimilationProgress >= 100) {
+            p.assimilated = true;
+            p.unrestTurns = 0;
+            p.revoltTurns = 0;
+            p.religion = ownerObj ? ownerObj.religion : p.religion;
+            p.sect = ownerObj ? ownerObj.sect : p.sect;
+            if (p.owner === state.playerCountry) {
+              sciNotes.push(`${p.name} (${formatNum(p.assimilationTarget)} ölçekli asimilasyon hedefi) tamamlandı.`);
+            }
+          } else {
+            // Asimile edilmemiş topraklarda isyan sayacı (5 turda isyan)
+            p.unrestTurns += 1;
+            if (p.unrestTurns >= 5 && p.revoltTurns === 0) {
+              p.revoltTurns = 1;
+              p.troops = Math.max(p.troops, 900);
+              const msg = `⚠️ ${p.name} eyaletinde 5. turda İSYAN başladı! (15 tur içinde bastırılmazsa eski devlet kurulacak)`;
+              warNotes.push(msg);
+            }
+          }
+        }
+
+        // Aktif isyan devam ediyorsa: 15 turda bastırılamazsa eski devlet geri kurulur
+        if (p.revoltTurns > 0) {
+          p.revoltTurns += 1;
+          if (p.revoltTurns >= 15) {
+            const revivedId = p.formerOwner || "REB";
+            if (!state.countries[revivedId]) {
+              state.countries[revivedId] = {
+                id: revivedId,
+                name: `${p.name} Cumhuriyeti`,
+                leader: "Kurtuluş Lideri",
+                ideology: "Cumhuriyet",
+                religion: p.religion,
+                sect: p.sect,
+                color: "#f97316",
+                flagType: "cross",
+                gold: 7500,
+                sci: 35,
+                currency: 0.90,
+                happy: 75,
+                electionsBanned: false
+              };
+            }
+            const oldOwnerName = state.countries[p.owner]?.name || p.owner;
+            p.owner = revivedId;
+            p.assimilated = true;
+            p.assimilationProgress = 100;
+            p.unrestTurns = 0;
+            p.revoltTurns = 0;
+            p.formerOwner = null;
+            p.troops += 800;
+            warNotes.push(`🏛️ ${p.name} üzerinde 15 turluk isyan sonucu ${oldOwnerName} kontrolü bitti ve devlet yeniden kuruldu!`);
+          }
+        }
+      });
+
+      // 3) Yapay Zeka Sınır Hareketleri (AI Agresifliğine Göre)
+      const aiChance = state.aiAgg / 100;
+      if (Math.random() < aiChance * 0.45) {
+        const aiIds = Object.keys(state.countries).filter(id => id !== state.playerCountry && id !== "REB");
+        if (aiIds.length > 0) {
+          const attackerId = aiIds[Math.floor(Math.random() * aiIds.length)];
+          const atkProvs = state.provinces.filter(pr => pr.owner === attackerId && pr.troops > 900);
+          if (atkProvs.length > 0) {
+            const src = atkProvs[Math.floor(Math.random() * atkProvs.length)];
+            const adjIdx = state.edges
+              .filter(([a, b]) => state.provinces[a].id === src.id || state.provinces[b].id === src.id)
+              .map(([a, b]) => (state.provinces[a].id === src.id ? b : a));
+            const target = adjIdx.map(i => state.provinces[i]).find(pr => pr.owner !== attackerId);
+            if (target && src.troops > target.troops + 250) {
+              const prevOwner = target.owner;
+              target.formerOwner = prevOwner;
+              target.owner = attackerId;
+              target.troops = Math.max(400, Math.round(src.troops * 0.45));
+              src.troops = Math.round(src.troops * 0.55);
+              target.assimilated = false;
+              target.assimilationProgress = 10;
+              target.unrestTurns = 0;
+              target.revoltTurns = 0;
+              warNotes.push(`${state.countries[attackerId].name}, ${target.name} eyaletini ele geçirdi (Eski sahip: ${state.countries[prevOwner]?.name || prevOwner}).`);
+            }
+          }
+        }
+      }
+
+      if (warNotes.length === 0) {
+        warNotes.push("Bu tur yeni sınır işgali gerçekleşmedi; sınır garnizonları teyakkuzda.");
+      }
+
+      state.lastNewspaper = {
+        turn: state.turn,
+        pages: {
+          wars: warNotes.slice(0, 9),     // Her konu max 3 sayfa (her sayfada ~3 satır)
+          market: marketNotes.slice(0, 9),
+          science: sciNotes.slice(0, 9)
+        }
+      };
+
+      // Otomatik Kayıt
+      saveToSlot("auto", true);
+
+      updateHUD();
+      if (selectedProvId) renderInspector();
+      openNewspaperModal();
+    }
+
+    // =========================================================================
+    // 5. KAYIT / YÜKLEME (3 SLOT + OTOMATİK KAYIT)
+    // =========================================================================
+    function saveToSlot(slotKey, silent = false) {
+      if (!state) return;
+      const payload = {
+        savedAt: new Date().toLocaleString("tr-TR"),
+        turn: state.turn,
+        scenarioName: state.scenarioName,
+        playerCountry: state.playerCountry,
+        data: state
+      };
+      localStorage.setItem(STORAGE_PREFIX + slotKey, JSON.stringify(payload));
+      if (!silent) {
+        alert(`Oyun "${slotKey === "auto" ? "Otomatik Kayıt" : "Kayıt " + slotKey}" slotuna kaydedildi.`);
+      }
+    }
+
+    function loadFromSlot(slotKey) {
+      const raw = localStorage.getItem(STORAGE_PREFIX + slotKey);
+      if (!raw) {
+        alert("Bu kayıt slotunda veri bulunamadı.");
+        return false;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        state = parsed.data;
+        selectedProvId = state.provinces[0]?.id || null;
+        document.getElementById("mainMenuOverlay").classList.remove("open");
+        document.getElementById("mainMenuOverlay").style.display = "none";
+        updateHUD();
+        renderInspector();
+        return true;
+      } catch (e) {
+        alert("Kayıt dosyası okunamadı.");
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 6. HARİTA ÇİZİM MOTORU (CANVAS + FPS + KATMANLAR)
+    // =========================================================================
+    const canvas = document.getElementById("mapCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      const rect = document.getElementById("gameRoot").getBoundingClientRect();
+      canvas.width = Math.max(300, rect.width);
+      canvas.height = Math.max(200, rect.height);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      if (state) renderInspector();
+    });
+
+    function provToScreen(p) {
+      const baseX = p.nx * canvas.width;
+      const baseY = p.ny * canvas.height;
+      return {
+        x: (baseX - canvas.width / 2) * cam.zoom + canvas.width / 2 + cam.x,
+        y: (baseY - canvas.height / 2) * cam.zoom + canvas.height / 2 + cam.y
+      };
+    }
+
+    function getProvinceFill(p) {
+      if (activeLayer === "happiness") {
+        if (p.happiness >= 70) return "#10b981";
+        if (p.happiness >= 45) return "#f59e0b";
+        return "#ef4444";
+      }
+      if (activeLayer === "assimilation") {
+        if (p.revoltTurns > 0) return "#dc2626";
+        if (p.assimilated) return "#3b82f6";
+        return "#eab308";
+      }
+      if (activeLayer === "economy") {
+        if (p.pop >= 2000000) return "#a855f7";
+        if (p.pop >= 700000) return "#06b6d4";
+        return "#64748b";
+      }
+      const c = state.countries[p.owner];
+      return c ? c.color : "#475569";
+    }
+
+    function drawMap() {
+      if (!state) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Deniz ve ızgara arka planı
+      ctx.fillStyle = "#0b1424";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (state.graphics !== "low") {
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+        ctx.lineWidth = 1;
+        const step = 48 * cam.zoom;
+        for (let gx = (cam.x % step + step) % step; gx < canvas.width; gx += step) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke();
+        }
+        for (let gy = (cam.y % step + step) % step; gy < canvas.height; gy += step) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
+        }
+      }
+
+      // Komşu sınır bağlantıları
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+      ctx.lineWidth = Math.max(0.8, 1.2 * cam.zoom);
+      for (const [i, j] of state.edges) {
+        const a = provToScreen(state.provinces[i]);
+        const b = provToScreen(state.provinces[j]);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+
+      // Eyaletler
+      const rBase = Math.max(5.5, Math.min(14, 8.5 * cam.zoom));
+      for (const p of state.provinces) {
+        const pt = provToScreen(p);
+        if (pt.x < -30 || pt.x > canvas.width + 30 || pt.y < -30 || pt.y > canvas.height + 30) continue;
+
+        const isSelected = p.id === selectedProvId;
+        const fill = getProvinceFill(p);
+
+        if (state.graphics === "high" && (isSelected || p.revoltTurns > 0)) {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, rBase + 5, 0, Math.PI * 2);
+          ctx.fillStyle = p.revoltTurns > 0 ? "rgba(239,68,68,0.28)" : "rgba(255,255,255,0.22)";
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, rBase, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.lineWidth = isSelected ? 2.5 : 1.2;
+        ctx.strokeStyle = isSelected ? "#ffffff" : "#0f172a";
+        ctx.stroke();
+
+        // İsyan veya Asimilasyon işareti
+        if (p.revoltTurns > 0) {
+          ctx.fillStyle = "#fecaca";
+          ctx.font = `bold ${Math.max(10, Math.round(11 * cam.zoom))}px sans-serif`;
+          ctx.fillText("!", pt.x - 2.5, pt.y + 3.5);
+        } else if (!p.assimilated) {
+          ctx.fillStyle = "#fef08a";
+          ctx.font = `bold ${Math.max(9, Math.round(10 * cam.zoom))}px sans-serif`;
+          ctx.fillText("A", pt.x - 3.5, pt.y + 3.5);
+        }
+
+        // Yakınlaştırınca il/bölge isimleri
+        if (cam.zoom >= 1.15 || isSelected || p.isCapital) {
+          ctx.fillStyle = "#e2e8f0";
+          ctx.font = `${Math.max(10, Math.round(10.5 * cam.zoom))}px sans-serif`;
+          ctx.fillText(p.name, pt.x + rBase + 3, pt.y + 3);
+        }
+      }
+    }
+
+    function loop(now) {
+      fpsCounter.frames += 1;
+      if (now - fpsCounter.lastTime >= 500) {
+        fpsCounter.fps = Math.round((fpsCounter.frames * 1000) / (now - fpsCounter.lastTime));
+        fpsCounter.frames = 0;
+        fpsCounter.lastTime = now;
+        const fpsEl = document.getElementById("fpsBadge");
+        if (fpsEl) fpsEl.textContent = `FPS: ${fpsCounter.fps}`;
+      }
+      drawMap();
+      requestAnimationFrame(loop);
+    }
+
+    // Harita sürükleme ve tıklama
+    canvas.addEventListener("pointerdown", e => {
+      isDragging = true;
+      dragStart = { x: e.clientX - cam.x, y: e.clientY - cam.y };
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener("pointermove", e => {
+      if (!isDragging) return;
+      cam.x = e.clientX - dragStart.x;
+      cam.y = e.clientY - dragStart.y;
+    });
+
+    window.addEventListener("pointerup", e => {
+      if (!isDragging) return;
+      isDragging = false;
+      const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (moved < 7 && state) {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        let closest = null;
+        let bestDist = 22;
+        for (const p of state.provinces) {
+          const pt = provToScreen(p);
+          const d = Math.hypot(mx - pt.x, my - pt.y);
+          if (d < bestDist) {
+            bestDist = d;
+            closest = p;
+          }
+        }
+        if (closest) {
+          selectedProvId = closest.id;
+          renderInspector();
+          document.getElementById("inspectorPanel").classList.add("open");
+        }
+      }
+    });
+
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      cam.zoom = Math.max(0.75, Math.min(3.4, cam.zoom + (e.deltaY < 0 ? 0.16 : -0.16)));
+    }, { passive: false });
+
+    // =========================================================================
+    // 7. HUD VE EYALET PANELİ
+    // =========================================================================
+    function updateHUD() {
+      if (!state) return;
+      const c = getPlayerCountry();
+      document.getElementById("topFlag").innerHTML = renderFlagSVG(c);
+      document.getElementById("topPortrait").innerHTML = renderLeaderPortraitSVG(c);
+      document.getElementById("topNationName").textContent = `${c.name} (${getIdeologyBadge(c.ideology)} ${c.ideology})`;
+      document.getElementById("topLeaderInfo").textContent = `${c.leader} • ${c.religion} (${c.sect})`;
+
+      document.getElementById("hudDate").textContent = formatDateFromTurn(state.startYear, state.turn);
+      document.getElementById("hudTurn").textContent = state.infiniteTurns ? `Tur ${state.turn} (∞)` : `Tur ${state.turn}/120`;
+      document.getElementById("hudGold").textContent = formatNum(c.gold);
+      document.getElementById("hudCurrency").textContent = c.currency.toFixed(2);
+      document.getElementById("hudHappy").textContent = `${c.happy}%`;
+      document.getElementById("hudSci").textContent = formatNum(c.sci);
+    }
+
+    function renderInspector() {
+      if (!state || !selectedProvId) return;
+      const p = state.provinces.find(x => x.id === selectedProvId);
+      if (!p) return;
+      const owner = state.countries[p.owner] || { name: p.owner, color: "#64748b" };
+      const isMine = p.owner === state.playerCountry;
+      const pCountry = getPlayerCountry();
+
+      document.getElementById("provFlag").innerHTML = renderFlagSVG(owner);
+      document.getElementById("provName").textContent = p.name;
+      document.getElementById("provOwnerText").textContent = `Sahip: ${owner.name} • ${p.religion} (${p.sect})`;
+
+      let statusHtml = `<span class="badge">Asimile Edilmiş</span>`;
+      if (p.revoltTurns > 0) {
+        statusHtml = `<span class="badge danger">İSYAN AKTİF: ${p.revoltTurns}/15 Tur</span>`;
+      } else if (!p.assimilated) {
+        statusHtml = `<span class="badge warn">Asimilasyon %${p.assimilationProgress} • İsyan Sayacı: ${p.unrestTurns}/5 Tur</span>`;
+      }
+
+      let html = `
+        <div style="margin-bottom:8px;">${statusHtml}</div>
+        <div class="kv-grid">
+          <div class="kv-box"><div class="kv-label">Nüfus</div><div class="kv-val">${formatNum(p.pop)}</div></div>
+          <div class="kv-box"><div class="kv-label">Asimilasyon Hedefi</div><div class="kv-val">${formatNum(p.assimilationTarget)}</div></div>
+          <div class="kv-box"><div class="kv-label">Ordu Gücü</div><div class="kv-val">${formatNum(p.troops)}</div></div>
+          <div class="kv-box"><div class="kv-label">Mutluluk</div><div class="kv-val">${p.happiness}%</div></div>
+          <div class="kv-box"><div class="kv-label">Vali</div><div class="kv-val">${p.governor}</div></div>
+          <div class="kv-box"><div class="kv-label">Bilim Atölyesi</div><div class="kv-val">Seviye ${p.workshop}</div></div>
+        </div>
+        <div class="action-stack">
+          <button class="primary" onclick="openCityExplorer('${p.id}')">🏙️ Şehirde Gez (3D/Görünüm)</button>
+      `;
+
+      if (isMine) {
+        html += `
+          <button onclick="recruitTroops('${p.id}')">⚔️ Ordu Topla (+500 | 800 Altın)</button>
+          <button onclick="buildWorkshop('${p.id}')">🔬 Bilim Atölyesi Kur/Yükselt (1.500 Altın)</button>
+          <button onclick="cycleGovernor('${p.id}')">👤 Vali Değiştir (400 Altın)</button>
+        `;
+        if (!p.assimilated || p.revoltTurns > 0) {
+          html += `<button class="success" onclick="advanceAssimilation('${p.id}')">🕊️ Asimilasyonu İlerlet / İsyanı Bastır (1.200 Altın)</button>`;
+        }
+      } else {
+        html += `
+          <button class="danger" onclick="attackProvince('${p.id}')">🔥 Eyalete Saldır (1.000+ Ordu Gerekir)</button>
+        `;
+      }
+
+      html += `</div>`;
+      document.getElementById("provContent").innerHTML = html;
+    }
+
+    window.recruitTroops = function(id) {
+      const p = state.provinces.find(x => x.id === id);
+      const c = getPlayerCountry();
+      if (!p || c.gold < 800) return alert("Yeterli altın yok (800 gerekli).");
+      c.gold -= 800;
+      p.troops += 500;
+      updateHUD(); renderInspector();
+    };
+
+    window.buildWorkshop = function(id) {
+      const p = state.provinces.find(x => x.id === id);
+      const c = getPlayerCountry();
+      if (!p || c.gold < 1500) return alert("Yeterli altın yok (1.500 gerekli).");
+      c.gold -= 1500;
+      p.workshop += 1;
+      updateHUD(); renderInspector();
+    };
+
+    window.cycleGovernor = function(id) {
+      const p = state.provinces.find(x => x.id === id);
+      const c = getPlayerCountry();
+      if (!p || c.gold < 400) return alert("Yeterli altın yok (400 gerekli).");
+      c.gold -= 400;
+      const idx = GOVERNOR_POOL.indexOf(p.governor);
+      p.governor = GOVERNOR_POOL[(idx + 1) % GOVERNOR_POOL.length];
+      p.happiness = Math.min(100, p.happiness + 5);
+      updateHUD(); renderInspector();
+    };
+
+    window.advanceAssimilation = function(id) {
+      const p = state.provinces.find(x => x.id === id);
+      const c = getPlayerCountry();
+      if (!p || c.gold < 1200) return alert("Yeterli altın yok (1.200 gerekli).");
+      c.gold -= 1200;
+      p.assimilationProgress = Math.min(100, p.assimilationProgress + 35);
+      p.revoltTurns = Math.max(0, p.revoltTurns - 6);
+      if (p.assimilationProgress >= 100) {
+        p.assimilated = true;
+        p.unrestTurns = 0;
+        p.revoltTurns = 0;
+        p.religion = c.religion;
+        p.sect = c.sect;
+      }
+      updateHUD(); renderInspector();
+    };
+
+    window.attackProvince = function(targetId) {
+      const target = state.provinces.find(x => x.id === targetId);
+      if (!target || target.owner === state.playerCountry) return;
+      const myProvs = state.provinces.filter(x => x.owner === state.playerCountry && x.troops > 600);
+      if (myProvs.length === 0) return alert("Saldırı için en az 600+ askeri olan bir eyaletine ihtiyacın var.");
+      myProvs.sort((a, b) => b.troops - a.troops);
+      const atk = myProvs[0];
+      const sent = Math.floor(atk.troops * 0.65);
+      atk.troops -= sent;
+
+      if (sent > target.troops) {
+        const prev = target.owner;
+        target.formerOwner = prev;
+        target.owner = state.playerCountry;
+        target.troops = sent - target.troops;
+        target.assimilated = false;
+        target.assimilationProgress = 15;
+        target.unrestTurns = 0;
+        target.revoltTurns = 0;
+        alert(`${target.name} ele geçirildi! Barış/işgal sonrası asimilasyon süreci (Hedef: ${formatNum(target.assimilationTarget)}) başladı.`);
+      } else {
+        target.troops -= Math.floor(sent * 0.75);
+        alert(`Saldırı geri püskürtüldü! Savunmacı ordusu zayıflatıldı.`);
+      }
+      updateHUD(); renderInspector();
+    };
+
+    // =========================================================================
+    // 8. MODALLAR: SİYASET/YASA/İDAM, 30 İNANÇ, PİYASA/BİLİM, GAZETE, KAYIT
+    // =========================================================================
+    const genericModal = document.getElementById("genericModal");
+    function openModal(title, bodyHtml, footerHint = "") {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = bodyHtml;
+      document.getElementById("modalFooterHint").textContent = footerHint;
+      genericModal.classList.add("open");
+    }
+
+    document.getElementById("closeModalBtn").onclick = () => genericModal.classList.remove("open");
+    document.getElementById("modalOkBtn").onclick = () => genericModal.classList.remove("open");
+
+    // Siyaset, Seçimler, Yasalar ve Lider İdamı
+    document.getElementById("btnPolitics").onclick = openPoliticsModal;
+    document.getElementById("topNationBtn").onclick = openPoliticsModal;
+
+    function openPoliticsModal() {
+      const c = getPlayerCountry();
+      const isAuto = AUTOCRATIC_IDEOLOGIES.has(c.ideology);
+      const electionStatus = c.electionsBanned
+        ? `<span class="badge danger">Seçimler Başlangıçta Yasaklı</span>`
+        : `<span class="badge">Seçimler Serbest</span>`;
+
+      let ideoOptions = IDEOLOGIES.map(i =>
+        `<option value="${i}" ${i === c.ideology ? "selected" : ""}>${getIdeologyBadge(i)} ${i}</option>`
+      ).join("");
+
+      let lawsPool = [...LAWS_BY_GROUP.ideology, ...(isAuto ? LAWS_BY_GROUP.autocracy : LAWS_BY_GROUP.republic)];
+      let lawsHtml = lawsPool.map(law => {
+        const active = state.activeLaws.includes(law);
+        return `<div class="list-item">
+          <div><strong>${law}</strong><div class="hint-text">İdeoloji & rejim uyumlu yasa</div></div>
+          <button class="small ${active ? "success" : ""}" onclick="toggleLaw('${law.replace(/'/g, "\\'")}')">${active ? "Aktif" : "Çıkar (500 Altın)"}</button>
+        </div>`;
+      }).join("");
+
+      let rivalsHtml = Object.values(state.countries)
+        .filter(x => x.id !== state.playerCountry)
+        .slice(0, 6)
+        .map(r => {
+          const alreadyExec = state.executedLeaders.includes(r.id);
+          return `<div class="list-item">
+            <div><strong>${r.name}</strong> — Lider: ${r.leader} <span class="hint-text">(${r.ideology})</span></div>
+            <button class="small danger" ${alreadyExec ? "disabled" : ""} onclick="executeLeader('${r.id}')">${alreadyExec ? "İdam Edildi" : "⚔️ Lideri İdam Et"}</button>
+          </div>`;
+        }).join("");
+
+      openModal(
+        `Siyaset, Seçimler & Yasalar — ${c.name}`,
+        `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div>${electionStatus} • Aktif Komutan: <strong>${state.commander}</strong></div>
+            <button class="small" onclick="cycleCommander()">🎖️ Komutan Değiştir</button>
+          </div>
+          <div class="list-item">
+            <div style="flex:1;">
+              <strong>İdeoloji & Seçim Yasağı Yönetimi (50 İdeoloji)</strong>
+              <div class="hint-text">Krallık/Diktatörlük gibi rejimlerde seçim yasağı reform/devrim ile kaldırılabilir.</div>
+              <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+                <select id="ideoSelectModal" style="flex:1;min-width:190px;">${ideoOptions}</select>
+                <button class="small primary" onclick="applyIdeologyChange()">İdeoloji Değiştir (1.000 Altın)</button>
+                <button class="small warn" onclick="toggleElectionBan()">${c.electionsBanned ? "Seçim Yasağını Kaldır (1.500)" : "Seçimleri Yasakla (1.200)"}</button>
+              </div>
+            </div>
+          </div>
+          <h4 style="margin:10px 0 6px;">İdeolojiye Göre Yasalar</h4>
+          ${lawsHtml}
+          <h4 style="margin:12px 0 6px;">Lider İdamı (Otoriter / Devrimci Rejimlerde)</h4>
+          ${rivalsHtml}
+        `
+      );
+    }
+
+    window.applyIdeologyChange = function() {
+      const c = getPlayerCountry();
+      const chosen = document.getElementById("ideoSelectModal").value;
+      if (c.gold < 1000) return alert("İdeoloji değişimi için 1.000 altın gerekli.");
+      c.gold -= 1000;
+      c.ideology = chosen;
+      c.electionsBanned = AUTOCRATIC_IDEOLOGIES.has(chosen);
+      updateHUD();
+      openPoliticsModal();
+    };
+
+    window.toggleElectionBan = function() {
+      const c = getPlayerCountry();
+      const cost = c.electionsBanned ? 1500 : 1200;
+      if (c.gold < cost) return alert(`Bu işlem için ${cost} altın gerekli.`);
+      c.gold -= cost;
+      c.electionsBanned = !c.electionsBanned;
+      c.happy = Math.max(15, Math.min(100, c.happy + (c.electionsBanned ? -5 : +7)));
+      updateHUD();
+      openPoliticsModal();
+    };
+
+    window.toggleLaw = function(lawName) {
+      const c = getPlayerCountry();
+      const idx = state.activeLaws.indexOf(lawName);
+      if (idx >= 0) {
+        state.activeLaws.splice(idx, 1);
+      } else {
+        if (c.gold < 500) return alert("Yasa çıkarmak için 500 altın gerekli.");
+        c.gold -= 500;
+        state.activeLaws.push(lawName);
+      }
+      updateHUD();
+      openPoliticsModal();
+    };
+
+    window.cycleCommander = function() {
+      const idx = COMMANDER_POOL.indexOf(state.commander);
+      state.commander = COMMANDER_POOL[(idx + 1) % COMMANDER_POOL.length];
+      openPoliticsModal();
+    };
+
+    window.executeLeader = function(targetCountryId) {
+      const c = getPlayerCountry();
+      const isAuto = AUTOCRATIC_IDEOLOGIES.has(c.ideology) || c.ideology.includes("Devrim") || c.ideology.includes("Anarş");
+      if (!isAuto) {
+        return alert("Lider idamı yalnızca Monarşi, Diktatörlük, Cunta, Şeriat veya devrimci/otoriter rejimlerde uygulanabilir.");
+      }
+      if (!state.executedLeaders.includes(targetCountryId)) {
+        state.executedLeaders.push(targetCountryId);
+        c.happy = Math.max(15, c.happy - 4);
+      }
+      updateHUD();
+      openPoliticsModal();
+    };
+
+    // 30 İnanç & Mezhepler
+    document.getElementById("btnReligion").onclick = function() {
+      const c = getPlayerCountry();
+      const rows = RELIGIONS.map((rel, idx) => {
+        const sectBtns = rel.sects.map(s => {
+          const active = c.religion === rel.name && c.sect === s;
+          return `<button class="small ${active ? "success" : ""}" onclick="setFaith('${rel.name.replace(/'/g, "\\'")}','${s.replace(/'/g, "\\'")}')">${s}</button>`;
+        }).join(" ");
+        return `<div class="list-item" style="flex-direction:column;align-items:flex-start;">
+          <div><strong>${idx + 1}. ${rel.name}</strong></div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">${sectBtns}</div>
+        </div>`;
+      }).join("");
+
+      openModal("30 İnanç ve Mezhep Sistemi", `<div class="hint-text" style="margin-bottom:8px;">Aktif İnanç: <strong>${c.religion}</strong> — Mezhep: <strong>${c.sect}</strong></div>` + rows);
+    };
+
+    window.setFaith = function(relName, sectName) {
+      const c = getPlayerCountry();
+      c.religion = relName;
+      c.sect = sectName;
+      updateHUD();
+      document.getElementById("btnReligion").click();
+    };
+
+    // Dünya Piyasası & Bilim Atölyeleri
+    document.getElementById("btnMarket").onclick = function() {
+      const c = getPlayerCountry();
+      const econ = computeEconomySummary(state.playerCountry);
+      openModal(
+        "Dünya Piyasası, Para Değeri & Bilim Atölyeleri",
+        `
+          <div class="kv-grid">
+            <div class="kv-box"><div class="kv-label">Para Birimi Kuru</div><div class="kv-val">${c.currency.toFixed(2)}</div></div>
+            <div class="kv-box"><div class="kv-label">Tur Başı Net Gelir</div><div class="kv-val">${econ.net >= 0 ? "+" : ""}${formatNum(econ.net)}</div></div>
+            <div class="kv-box"><div class="kv-label">Toplam Bilim Atölyesi</div><div class="kv-val">${econ.workshops}</div></div>
+            <div class="kv-box"><div class="kv-label">Tur Başı Bilim Üretimi</div><div class="kv-val">+${econ.sciGain}</div></div>
+          </div>
+          <div class="action-stack">
+            <button class="primary" onclick="boostCurrency()">📈 Merkez Bankası Müdahalesiyle Para Değerini Artır (2.000 Altın)</button>
+            <button class="success" onclick="researchTech('Hassas Topçu & Lojistik')">🎯 Hassas Askeri Teknoloji Geliştir (120 Bilim)</button>
+            <button class="success" onclick="researchTech('Tarım & Refah Verimliliği')">🌾 Tarım ve Halk Mutluluğu Teknolojisi (100 Bilim)</button>
+          </div>
+        `
+      );
+    };
+
+    window.boostCurrency = function() {
+      const c = getPlayerCountry();
+      if (c.gold < 2000) return alert("Kur müdahalesi için 2.000 altın gerekli.");
+      c.gold -= 2000;
+      c.currency = Number(Math.min(4.5, c.currency + 0.14).toFixed(2));
+      updateHUD();
+      document.getElementById("btnMarket").click();
+    };
+
+    window.researchTech = function(techName) {
+      const c = getPlayerCountry();
+      const cost = 100;
+      if (c.sci < cost) return alert("Yeterli bilim puanı yok.");
+      c.sci -= cost;
+      c.happy = Math.min(100, c.happy + 3);
+      alert(`"${techName}" araştırması tamamlandı!`);
+      updateHUD();
+      document.getElementById("btnMarket").click();
+    };
+
+    // Tur Sonu Gazete (Her Konu Max 3 Sayfa)
+    let newsTab = "wars";
+    let newsPage = 1;
+    document.getElementById("btnNews").onclick = openNewspaperModal;
+
+    function openNewspaperModal() {
+      if (!state) return;
+      const pagesData = state.lastNewspaper.pages[newsTab] || [];
+      const perPage = 3;
+      const maxPages = Math.min(3, Math.max(1, Math.ceil(pagesData.length / perPage)));
+      if (newsPage > maxPages) newsPage = 1;
+      const slice = pagesData.slice((newsPage - 1) * perPage, newsPage * perPage);
+
+      const itemsHtml = slice.map(line => `<div class="list-item"><div>${line}</div></div>`).join("");
+
+      openModal(
+        `📰 İmparatorluk Gazetesi — Tur ${state.lastNewspaper.turn}`,
+        `
+          <div class="tabs-row">
+            <button class="small ${newsTab === "wars" ? "active" : ""}" onclick="setNewsTab('wars')">⚔️ Savaşlar & İlişkiler</button>
+            <button class="small ${newsTab === "market" ? "active" : ""}" onclick="setNewsTab('market')">📈 Piyasa & Kur</button>
+            <button class="small ${newsTab === "science" ? "active" : ""}" onclick="setNewsTab('science')">🔬 Teknoloji & Bilim</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="badge">Sayfa ${newsPage} / ${maxPages} (Konu Başına Max 3 Sayfa)</span>
+            <div style="display:flex;gap:5px;">
+              <button class="small" onclick="changeNewsPage(-1)">◀ Önceki</button>
+              <button class="small" onclick="changeNewsPage(1)">Sonraki ▶</button>
+            </div>
+          </div>
+          ${itemsHtml}
+        `
+      );
+    }
+
+    window.setNewsTab = function(t) { newsTab = t; newsPage = 1; openNewspaperModal(); };
+    window.changeNewsPage = function(d) { newsPage = Math.max(1, Math.min(3, newsPage + d)); openNewspaperModal(); };
+
+    // Kayıt Slotları Modal
+    function openSaveModal() {
+      const slots = ["1", "2", "3", "auto"];
+      const html = slots.map(k => {
+        const raw = localStorage.getItem(STORAGE_PREFIX + k);
+        let info = "Boş Slot";
+        if (raw) {
+          try {
+            const p = JSON.parse(raw);
+            info = `Tur ${p.turn} • ${p.scenarioName} (${p.savedAt})`;
+          } catch (_) {}
+        }
+        const title = k === "auto" ? "Otomatik Kayıt" : `Kayıt Slotu ${k}`;
+        return `<div class="list-item">
+          <div><strong>${title}</strong><div class="hint-text">${info}</div></div>
+          <div style="display:flex;gap:6px;">
+            ${state ? `<button class="small primary" onclick="saveToSlot('${k}');openSaveModal();">Kaydet</button>` : ""}
+            <button class="small success" onclick="loadFromSlot('${k}')">Yükle</button>
+          </div>
+        </div>`;
+      }).join("");
+      openModal("💾 Oyun Kaydet / Yükle", html);
+    }
+
+    document.getElementById("openSaveBtn").onclick = openSaveModal;
+    document.getElementById("menuSaveModalBtn").onclick = openSaveModal;
+
+    // =========================================================================
+    // 9. ŞEHİR GEZME SİSTEMİ (GÜNDÜZ / GECE AYDINLATMA + AVATAR HAREKETİ)
+    // =========================================================================
+    const cityModal = document.getElementById("cityExploreModal");
+    const cityCanvas = document.getElementById("cityCanvas");
+    const cityCtx = cityCanvas.getContext("2d");
+    let cityAvatar = { x: 140, y: 260 };
+    let cityNight = false;
+    let activeCityProv = null;
+
+    window.openCityExplorer = function(provId) {
+      activeCityProv = state.provinces.find(x => x.id === provId) || state.provinces[0];
+      cityAvatar = { x: 120, y: 270 };
+      document.getElementById("cityExploreTitle").textContent = `🏙️ ${activeCityProv.name} — Şehir İçi Keşif`;
+      cityModal.classList.add("open");
+      drawCityScene();
+    };
+
+    document.getElementById("closeCityModalBtn").onclick = () => cityModal.classList.remove("open");
+    document.getElementById("cityLightBtn").onclick = function() {
+      cityNight = !cityNight;
+      this.textContent = cityNight ? "🌙 Aydınlatma: Gece" : "☀️ Aydınlatma: Gündüz";
+      drawCityScene();
+    };
+
+    function moveCityAvatar(dx, dy) {
+      cityAvatar.x = Math.max(30, Math.min(cityCanvas.width - 30, cityAvatar.x + dx));
+      cityAvatar.y = Math.max(150, Math.min(cityCanvas.height - 25, cityAvatar.y + dy));
+      drawCityScene();
+    }
+
+    document.querySelectorAll("[data-move]").forEach(btn => {
+      btn.onclick = () => {
+        const dir = btn.getAttribute("data-move");
+        if (dir === "up") moveCityAvatar(0, -18);
+        if (dir === "down") moveCityAvatar(0, 18);
+        if (dir === "left") moveCityAvatar(-18, 0);
+        if (dir === "right") moveCityAvatar(18, 0);
+      };
+    });
+
+    window.addEventListener("keydown", e => {
+      if (!cityModal.classList.contains("open")) return;
+      if (e.key === "ArrowUp" || e.key === "w") moveCityAvatar(0, -16);
+      if (e.key === "ArrowDown" || e.key === "s") moveCityAvatar(0, 16);
+      if (e.key === "ArrowLeft" || e.key === "a") moveCityAvatar(-16, 0);
+      if (e.key === "ArrowRight" || e.key === "d") moveCityAvatar(16, 0);
+    });
+
+    function drawCityScene() {
+      const w = cityCanvas.width;
+      const h = cityCanvas.height;
+      cityCtx.fillStyle = cityNight ? "#060b16" : "#38bdf8";
+      cityCtx.fillRect(0, 0, w, h * 0.58);
+
+      // Cadde & zemin
+      cityCtx.fillStyle = cityNight ? "#1e293b" : "#475569";
+      cityCtx.fillRect(0, h * 0.58, w, h * 0.42);
+
+      // Çok katlı şehir binaları ve pencere ışıkları
+      for (let i = 0; i < 11; i++) {
+        const bx = 24 + i * 70;
+        const bh = 70 + ((i * 29) % 75);
+        const by = h * 0.58 - bh;
+        cityCtx.fillStyle = cityNight ? "#111827" : "#334155";
+        cityCtx.fillRect(bx, by, 52, bh);
+
+        for (let wy = by + 10; wy < h * 0.58 - 12; wy += 16) {
+          for (let wx = bx + 8; wx < bx + 42; wx += 14) {
+            cityCtx.fillStyle = cityNight
+              ? ((wx + wy) % 3 === 0 ? "#fde047" : "#1e293b")
+              : "#bae6fd";
+            cityCtx.fillRect(wx, wy, 7, 9);
+          }
+        }
+      }
+
+      // Sokak lambaları
+      for (let lx = 60; lx < w; lx += 150) {
+        cityCtx.strokeStyle = "#94a3b8";
+        cityCtx.lineWidth = 3;
+        cityCtx.beginPath(); cityCtx.moveTo(lx, h * 0.58); cityCtx.lineTo(lx, h * 0.58 - 32); cityCtx.stroke();
+        cityCtx.fillStyle = cityNight ? "#fef08a" : "#e2e8f0";
+        cityCtx.beginPath(); cityCtx.arc(lx, h * 0.58 - 34, cityNight ? 7 : 4, 0, Math.PI * 2); cityCtx.fill();
+      }
+
+      // Oyuncu avatarı
+      cityCtx.fillStyle = "#3b82f6";
+      cityCtx.beginPath();
+      cityCtx.arc(cityAvatar.x, cityAvatar.y, 10, 0, Math.PI * 2);
+      cityCtx.fill();
+      cityCtx.strokeStyle = "#ffffff";
+      cityCtx.lineWidth = 2;
+      cityCtx.stroke();
+    }
+
+    // =========================================================================
+    // 10. MENÜ VE BAŞLATMA BAĞLANTILARI
+    // =========================================================================
+    function populateMenuSelects() {
+      const scSel = document.getElementById("selScenario");
+      const coSel = document.getElementById("selCountry");
+      scSel.innerHTML = SCENARIOS.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+      coSel.innerHTML = Object.values(COUNTRIES)
+        .filter(c => c.id !== "REB")
+        .map(c => `<option value="${c.id}">${c.name} (${c.ideology})</option>`)
+        .join("");
+    }
+
+    document.getElementById("startNewGameBtn").onclick = function() {
+      const scId = document.getElementById("selScenario").value;
+      const coId = document.getElementById("selCountry").value;
+      const gfx = document.getElementById("selGraphics").value;
+      const inf = document.getElementById("selInfinite").value === "1";
+      const aiAgg = document.getElementById("selAiAgg").value;
+
+      state = buildInitialState(scId, coId, gfx, inf, aiAgg);
+      selectedProvId = state.provinces.find(p => p.owner === coId)?.id || state.provinces[0].id;
+      document.getElementById("mainMenuOverlay").style.display = "none";
+      updateHUD();
+      renderInspector();
+      document.getElementById("inspectorPanel").classList.add("open");
+    };
+
+    document.getElementById("continueSavedBtn").onclick = function() {
+      if (!loadFromSlot("auto") && !loadFromSlot("1")) {
+        alert("Henüz kayıtlı bir oyun bulunmuyor; Yeni Oyuna Başla butonunu kullanabilirsin.");
+      }
+    };
+
+    document.getElementById("openMenuBtn").onclick = function() {
+      document.getElementById("mainMenuOverlay").style.display = "flex";
+    };
+
+    document.getElementById("closeInspectorBtn").onclick = function() {
+      document.getElementById("inspectorPanel").classList.remove("open");
+    };
+
+    document.getElementById("btnNextTurn").onclick = advanceTurn;
+
+    document.querySelectorAll("[data-layer]").forEach(btn => {
+      btn.onclick = function() {
+        document.querySelectorAll("[data-layer]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeLayer = btn.getAttribute("data-layer");
+      };
+    });
+
+    document.getElementById("zoomInBtn").onclick = () => { cam.zoom = Math.min(3.4, cam.zoom + 0.2); };
+    document.getElementById("zoomOutBtn").onclick = () => { cam.zoom = Math.max(0.75, cam.zoom - 0.2); };
+    document.getElementById("zoomResetBtn").onclick = () => { cam = { x: 0, y: 0, zoom: 1.05 }; };
+
+    // Başlat
+    populateMenuSelects();
+    resizeCanvas();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
